@@ -138,7 +138,7 @@ void updateLcd() {
 
 void publishStatus(const String &message) {
     statusLine = message;
-    Serial.printf("[STATUS] %s\n", message.c_str());
+    Serial.printf("[STATUS] %s\r\n", message.c_str());
     updateLcd();
 
     if (Blynk.connected()) {
@@ -160,7 +160,7 @@ void setLed(uint8_t index, bool state, bool syncBlynk = false) {
     }
 #endif
 
-    Serial.printf("[LED] %s (GPIO %u) -> %s\n",
+    Serial.printf("[LED] %s (GPIO %u) -> %s\r\n",
                   ledNames[index],
                   ledPins[index],
                   state ? "ON" : "OFF");
@@ -176,7 +176,7 @@ void setServoAngle(int angle) {
                               SERVO_MIN_DUTY,
                               SERVO_MAX_DUTY);
     ledcWrite(PIN_SERVO, duty);
-    Serial.printf("[SERVO] Door/Curtain (GPIO %u) -> %d deg\n",
+    Serial.printf("[SERVO] Door/Curtain (GPIO %u) -> %d deg\r\n",
                   PIN_SERVO,
                   servoAngle);
 }
@@ -187,7 +187,7 @@ void setBuzzer(bool active, bool syncBlynk = false) {
     if (active) {
         buzzerStartedAt = millis();
         ledcWriteTone(PIN_BUZZER, BUZZER_FREQ_HZ);
-        Serial.printf("[BUZZER] ON (%u Hz, auto-off in %lu ms)\n",
+        Serial.printf("[BUZZER] ON (%u Hz, auto-off in %lu ms)\r\n",
                       BUZZER_FREQ_HZ,
                       BUZZER_MAX_MS);
     } else {
@@ -243,7 +243,7 @@ void pollSensors() {
 
     Serial.printf(
         "[SENSOR] Light: %3d%% (ADC: %4d) | Mode: %s | "
-        "Door: %3d deg | Buzzer: %s\n",
+        "Door: %3d deg | Buzzer: %s\r\n",
         lightPercent,
         rawAdc,
         autoMode ? "AUTO" : "MANUAL",
@@ -269,7 +269,7 @@ void pollButton() {
 
     if (now - lastDebounceAt >= DEBOUNCE_MS && raw != stableButton) {
         stableButton = raw;
-        Serial.printf("[BTN] Button %s\n",
+        Serial.printf("[BTN] Button %s\r\n",
                       stableButton ? "PRESSED" : "RELEASED");
 
         if (Blynk.connected()) {
@@ -296,7 +296,7 @@ void reconnectBlynk() {
 }
 
 bool otaStart(const String &url) {
-    Serial.printf("[OTA] Starting update from URL: %s\n", url.c_str());
+    Serial.printf("[OTA] Starting update from URL: %s\r\n", url.c_str());
     publishStatus("OTA Updating...");
     Blynk.disconnect();
 
@@ -308,7 +308,7 @@ bool otaStart(const String &url) {
 
     const int httpCode = http.GET();
     if (httpCode != HTTP_CODE_OK) {
-        Serial.printf("[OTA] HTTP GET failed: %d\n", httpCode);
+        Serial.printf("[OTA] HTTP GET failed: %d\r\n", httpCode);
         http.end();
         reconnectBlynk();
         publishStatus("OTA Failed");
@@ -340,7 +340,7 @@ bool otaStart(const String &url) {
         Update.isFinished();
 
     if (!updateValid) {
-        Serial.printf("[OTA] Write/End error #%d\n", Update.getError());
+        Serial.printf("[OTA] Write/End error #%d\r\n", Update.getError());
         Update.abort();
         http.end();
         reconnectBlynk();
@@ -357,7 +357,7 @@ bool otaStart(const String &url) {
 
 void handleRemoteLight(uint8_t index, int value) {
     const bool state = value == 1;
-    Serial.printf("[BLYNK] V%u %s -> %s\n",
+    Serial.printf("[BLYNK] V%u %s -> %s\r\n",
                   VPIN_LIGHT_1 + index,
                   ledNames[index],
                   state ? "ON" : "OFF");
@@ -405,7 +405,7 @@ BLYNK_WRITE(VPIN_AUTO_MODE) {
         autoLightsActive = autoMode && ledStates[0] && ledStates[3];
     }
 
-    Serial.printf("[BLYNK] V0 Auto Mode -> %s\n",
+    Serial.printf("[BLYNK] V0 Auto Mode -> %s\r\n",
                   autoMode ? "AUTO" : "MANUAL");
     publishStatus(autoMode ? "Mode: AUTO" : "Mode: MANUAL");
 
@@ -436,13 +436,13 @@ BLYNK_WRITE(InternalPinOTA) {
 
 void setup() {
     Serial.begin(115200);
-    Serial.println("\n=== Smart Room IoT Booting ===");
+    Serial.println("\r\n=== Smart Room IoT Booting ===");
 
 #ifdef WOKWI_SIM
-    Serial.printf("[BOOT] Firmware v%s | Target: Wokwi Simulation\n",
+    Serial.printf("[BOOT] Firmware v%s | Target: Wokwi Simulation\r\n",
                   BLYNK_FIRMWARE_VERSION);
 #else
-    Serial.printf("[BOOT] Firmware v%s | Target: Physical ESP32\n",
+    Serial.printf("[BOOT] Firmware v%s | Target: Physical ESP32\r\n",
                   BLYNK_FIRMWARE_VERSION);
 #endif
 
@@ -477,12 +477,12 @@ void setup() {
 
     int initialRaw = 0;
     lightPercent = readLightPercent(&initialRaw);
-    Serial.printf("[SENSOR] Initial light: %d%% (ADC: %d)\n",
+    Serial.printf("[SENSOR] Initial light: %d%% (ADC: %d)\r\n",
                   lightPercent,
                   initialRaw);
 
     publishStatus("Connecting WiFi");
-    Serial.printf("[WIFI] Connecting to SSID \"%s\"\n", WIFI_SSID);
+    Serial.printf("[WIFI] Connecting to SSID \"%s\"\r\n", WIFI_SSID);
     Blynk.begin(BLYNK_AUTH_TOKEN, WIFI_SSID, WIFI_PASSWORD);
 }
 
