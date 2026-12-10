@@ -65,6 +65,7 @@ header = "\n".join(
     )
 )
 
-include_dir = project_dir / "include"
-include_dir.mkdir(exist_ok=True)
-(include_dir / "secrets.h").write_text(header, encoding="utf-8")
+build_dir = Path(env.subst("$BUILD_DIR"))
+build_dir.mkdir(parents=True, exist_ok=True)
+(build_dir / "secrets.h").write_text(header, encoding="utf-8")
+env.Append(CPPPATH=[str(build_dir)])
